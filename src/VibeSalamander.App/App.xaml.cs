@@ -13,6 +13,19 @@ public partial class App : Application
 {
     private MainWindow? _window;
 
+    /// <summary>
+    /// settings.json, read on another thread while WinUI starts (OnLaunched waits for it); the main window's
+    /// view model takes this same copy instead of reading the file again.
+    /// </summary>
+    private static Task<(AppSettings Settings, string? Problem)>? _startupSettings;
+
+    /// <summary>The settings read at start, with what went wrong reading them; once only (null afterwards).</summary>
+    public static (AppSettings Settings, string? Problem)? TakeStartupSettings()
+    {
+        Task<(AppSettings Settings, string? Problem)>? task = Interlocked.Exchange(ref _startupSettings, null);
+        return task?.GetAwaiter().GetResult();
+    }
+
     public App()
     {
         InitializeComponent();
@@ -20,6 +33,7 @@ public partial class App : Application
         // a portable copy's first start: the settings used so far come along (before anything is written to Data)
         AppPaths.AdoptRoamingSettings();
         ErrorLog.Start(version);
+        _startupSettings = Task.Run(() => (SettingsStore.Load(SettingsStore.FilePath, out string? problem), problem));
         // an error nothing caught in the window (usually in an event handler): logged and reported, the program goes on
         UnhandledException += App_UnhandledException;
         // one on another thread ends the program: at least the log knows why, and the next start says so
@@ -41,7 +55,7 @@ public partial class App : Application
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
-        AppSettings settings = SettingsStore.Load();
+        AppSettings settings = _startupSettings is { } startup ? startup.GetAwaiter().GetResult().Settings : SettingsStore.Load();
         // Configuration → General → Language (before any window is built)
         Services.Loc.Load(settings.General?.Language);
 

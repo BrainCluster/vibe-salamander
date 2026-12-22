@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using VibeSalamander.Core.Commands;
 using VibeSalamander.Core.Panels;
 using VibeSalamander.Core.Tools;
@@ -261,10 +262,13 @@ public sealed class AppSettings
 
 public static class SettingsStore
 {
+    // the settings' shape is generated at build time (SettingsJsonContext): reading them at start doesn't wait for
+    // System.Text.Json to inspect every settings class by reflection; anything not generated still works by reflection
     private static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter() },
+        TypeInfoResolver = JsonTypeInfoResolver.Combine(SettingsJsonContext.Default, new DefaultJsonTypeInfoResolver()),
     };
 
     public static string Directory =>
@@ -532,3 +536,8 @@ public static class SettingsStore
         }
     }
 }
+
+/// <summary>The settings file's classes, generated at build time for a fast first read.</summary>
+[JsonSourceGenerationOptions(WriteIndented = true)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJsonContext : JsonSerializerContext;

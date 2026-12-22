@@ -33,7 +33,11 @@ public sealed partial class MainViewModel : BindableBase
         _host = host;
         _dispatcher = dispatcher;
         _callbacks = new UiOperationCallbacks(dispatcher, host.Dialogs);
-        Settings = SettingsStore.Load(SettingsStore.FilePath, out string? settingsProblem);
+        string? settingsProblem;
+        if (App.TakeStartupSettings() is { } startup)
+            (Settings, settingsProblem) = startup;
+        else
+            Settings = SettingsStore.Load(SettingsStore.FilePath, out settingsProblem);
         SettingsProblem = settingsProblem;
         if (settingsProblem != null)
             Core.Diagnostics.ErrorLog.Error("Settings", settingsProblem);
