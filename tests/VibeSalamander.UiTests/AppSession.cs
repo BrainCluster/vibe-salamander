@@ -289,6 +289,31 @@ public sealed class AppSession : IDisposable
         return selected?.Name;
     }
 
+    /// <summary>
+    /// An element of a window by its AutomationId, searched without going into WebView2 elements. On the test machines
+    /// a WebView2 lists the window's whole content again as its children (and so on, without end), which makes UI
+    /// Automation's own descendant search find nothing in a window with a web page in it.
+    /// </summary>
+    public static AutomationElement? FindOutsideWebViews(AutomationElement root, string automationId)
+    {
+        var walker = root.Automation.TreeWalkerFactory.GetControlViewWalker();
+        AutomationElement? Search(AutomationElement element, int depth)
+        {
+            if (element.Properties.AutomationId.ValueOrDefault == automationId)
+                return element;
+            if (depth >= 30 || element.Properties.ClassName.ValueOrDefault == "Microsoft.UI.Xaml.Controls.WebView2" ||
+                element.Properties.FrameworkId.ValueOrDefault == "Chrome")
+                return null;
+            for (AutomationElement? child = walker.GetFirstChild(element); child != null; child = walker.GetNextSibling(child))
+            {
+                if (Search(child, depth + 1) is { } found)
+                    return found;
+            }
+            return null;
+        }
+        return Search(root, 0);
+    }
+
     /// <summary>Waits until something is true (the app works asynchronously).</summary>
     public static void WaitUntil(Func<bool> condition, string what, double seconds = 15)
     {

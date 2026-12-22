@@ -192,8 +192,8 @@ public sealed class ViewerScenarios : IDisposable
         Window editor = Edit(app, "config.json");
         app.Press(VirtualKeyShort.CONTROL, VirtualKeyShort.END, settleMs: 200);
         app.Type(" unclosed");
-        // by its id: a search through all texts also goes through the editor page's own (WebView2), which is slow
-        AppSession.WaitUntil(() => (editor.FindFirstDescendant(cf => cf.ByAutomationId("EditorProblems"))?.Properties.Name.ValueOrDefault ?? string.Empty)
+        // not with FindFirstDescendant: the editor page's WebView2 makes UI Automation's tree endless (FindOutsideWebViews)
+        AppSession.WaitUntil(() => (AppSession.FindOutsideWebViews(editor, "EditorProblems")?.Properties.Name.ValueOrDefault ?? string.Empty)
             .StartsWith("Line ", StringComparison.Ordinal), "the problem in the status line", 20); // checked after a pause in typing; the test machine is slow at times
         Timing.Pause(200); // the squiggle drawn
         AppSession.Screenshot("v16 editor json problem");
