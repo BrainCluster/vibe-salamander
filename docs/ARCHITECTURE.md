@@ -358,7 +358,8 @@ the translation (`{ "Copy": "Kopiraj" }`); a missing entry stays English.
   The dummy files are made once per run and copied for each test (`DummyFiles`); the file operation tests share
   `TestFiles`, `OperationAnswers` and `ImmediateProgress`.
 * **Speed is measured**: `PerformanceTests` (Core, with limits; times in the build's summary) and
-  `MeasurementScenarios` (start time and memory, on the `ui-screenshots` page).
+  `MeasurementScenarios` (start time and memory of the program as published by `build/publish.ps1`, precompiled,
+  with its first start apart; on the `ui-screenshots` page).
 * Building needs Windows (WinUI 3). On another system nothing can be built or run: push a branch, start the
   workflows on it (see *Which tests run when*) and read their results and the `ui-screenshots` /
   `ui-screenshots-partial` branch.

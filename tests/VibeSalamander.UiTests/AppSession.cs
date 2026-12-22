@@ -36,6 +36,13 @@ public sealed class AppSession : IDisposable
         }
     }
 
+    /// <summary>
+    /// The program as a release has it (build\publish.ps1: precompiled, lib\VibeSalamander.exe), for the startup
+    /// measurement: VIBE_PUBLISHED_APP_EXE, or null (then the build folder's is measured).
+    /// </summary>
+    public static string? PublishedAppExe =>
+        Environment.GetEnvironmentVariable("VIBE_PUBLISHED_APP_EXE") is { Length: > 0 } exe && File.Exists(exe) ? exe : null;
+
     public static string ScreenshotFolder
     {
         get
@@ -53,7 +60,8 @@ public sealed class AppSession : IDisposable
 
     /// <param name="prepareHome">Called with the settings folder before the app starts (to put a plugin into it).</param>
     /// <param name="arguments">The program's command line (-L folder, -R folder, -P 2).</param>
-    public AppSession(Action<AppSettings> configure, Action<string>? prepareHome = null, IEnumerable<string>? arguments = null)
+    /// <param name="exe">Another copy of the program to run (the published one); by default <see cref="AppExe"/>.</param>
+    public AppSession(Action<AppSettings> configure, Action<string>? prepareHome = null, IEnumerable<string>? arguments = null, string? exe = null)
     {
         Home = Path.Combine(Path.GetTempPath(), "vibe-ui-home-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(Home);
@@ -66,7 +74,7 @@ public sealed class AppSession : IDisposable
         configure(settings);
         SettingsStore.Save(settings, Path.Combine(Home, "settings.json"));
 
-        var start = new ProcessStartInfo(AppExe ?? throw new InvalidOperationException("The app isn't built.")) { UseShellExecute = false };
+        var start = new ProcessStartInfo(exe ?? AppExe ?? throw new InvalidOperationException("The app isn't built.")) { UseShellExecute = false };
         start.Environment[AppPaths.HomeVariable] = Home;
         foreach (string argument in arguments ?? Array.Empty<string>())
             start.ArgumentList.Add(argument);

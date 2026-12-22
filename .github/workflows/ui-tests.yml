@@ -57,6 +57,10 @@ jobs:
       - name: Build the app
         run: dotnet build src/VibeSalamander.App/VibeSalamander.App.csproj -c Release -p:Platform=x64
 
+      - name: Publish the app as a release has it (the startup measurement runs this copy)
+        shell: pwsh
+        run: ./build/publish.ps1 -Runtime win-x64 -Output "$env:RUNNER_TEMP/published"
+
       - name: Build the example plugin (pictures for the wiki)
         continue-on-error: true
         run: dotnet build samples/HelloPlugin/HelloPlugin.csproj -c Release
@@ -91,6 +95,7 @@ jobs:
           if (Test-Path $git) { $env:VIBE_GIT_PLUGIN = $git }
           $exe = Get-ChildItem src/VibeSalamander.App/bin -Recurse -Filter VibeSalamander.exe | Select-Object -First 1
           $env:VIBE_APP_EXE = $exe.FullName
+          $env:VIBE_PUBLISHED_APP_EXE = Join-Path $env:RUNNER_TEMP "published/lib/VibeSalamander.exe"
           $env:VIBE_SCREENSHOTS = Join-Path $env:RUNNER_TEMP "ui-screenshots"
           dotnet test tests/VibeSalamander.UiTests/VibeSalamander.UiTests.csproj -c Release `
             --logger "trx;LogFileName=ui.trx" --results-directory (Join-Path $env:RUNNER_TEMP "ui-results") --blame-hang-timeout 10m @filter

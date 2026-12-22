@@ -9,8 +9,11 @@ namespace VibeSalamander.UiTests;
 
 /// <summary>
 /// How long the program takes to start and how much memory it uses, on the dummy files and on a folder of 20,000
-/// files (roadmap T4). The numbers go to measurements.md beside the screenshots (the UI test run's page shows
-/// them), to compare from release to release; the limits here only catch a change that makes things many times worse.
+/// files (roadmap T4). The program measured is the published one (precompiled, as a release has it) when the
+/// workflow provides it, so the times are the ones users get; its very first start is shown on its own (Windows
+/// checks the new files once, as after an update) and the other times are of later starts. The numbers go to
+/// measurements.md beside the screenshots (the UI test run's page shows them), to compare from release to release;
+/// the limits here only catch a change that makes things many times worse.
 /// </summary>
 public sealed class MeasurementScenarios : IDisposable
 {
@@ -50,13 +53,17 @@ public sealed class MeasurementScenarios : IDisposable
         var lines = new List<string> { "| Measured | Value |", "|---|---:|" };
         Parallel.For(0, ManyCount, i => File.WriteAllBytes(Path.Combine(_many, $"file {i:00000}.txt"), Array.Empty<byte>()));
 
-        TimeSpan start, startMany, toEnd;
+        string? published = AppSession.PublishedAppExe;
+        TimeSpan firstStart, start, startMany, toEnd;
         long memory, memoryMany;
-        using (var app = new AppSession(s =>
-               {
-                   s.Left.Path = _files.Documents;
-                   s.Right.Path = _files.Photos;
-               }))
+        void Panels(VibeSalamander.Core.Settings.AppSettings s)
+        {
+            s.Left.Path = _files.Documents;
+            s.Right.Path = _files.Photos;
+        }
+        using (var app = new AppSession(Panels, exe: published))
+            firstStart = app.ReadyAfter;
+        using (var app = new AppSession(Panels, exe: published))
         {
             start = app.ReadyAfter;
             memory = Memory(app);
@@ -65,7 +72,7 @@ public sealed class MeasurementScenarios : IDisposable
                {
                    s.Left.Path = _many;
                    s.Right.Path = _files.Photos;
-               }))
+               }, exe: published))
         {
             startMany = app.ReadyAfter;
             AppSession.WaitUntil(() => app.Items().Contains("file 00000.txt"), "the folder of 20,000 files");
@@ -79,6 +86,8 @@ public sealed class MeasurementScenarios : IDisposable
             Assert.True(log.Length == 0, "The error log has entries:\n" + log);
         }
 
+        lines.Add($"| Program measured | {(published != null ? "published (precompiled, as released)" : "the build folder's (not precompiled)")} |");
+        lines.Add($"| First start of this copy, while Windows checks its files (to about 0.2 s) | {Milliseconds(firstStart)} |");
         lines.Add($"| Start until both panels are listed (to about 0.2 s) | {Milliseconds(start)} |");
         lines.Add($"| Memory after the start | {Megabytes(memory)} |");
         lines.Add($"| Start with a folder of 20,000 files in the left panel | {Milliseconds(startMany)} |");
