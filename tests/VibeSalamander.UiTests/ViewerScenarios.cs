@@ -192,8 +192,9 @@ public sealed class ViewerScenarios : IDisposable
         Window editor = Edit(app, "config.json");
         app.Press(VirtualKeyShort.CONTROL, VirtualKeyShort.END, settleMs: 200);
         app.Type(" unclosed");
-        AppSession.WaitUntil(() => editor.FindAllDescendants(cf => cf.ByControlType(ControlType.Text))
-            .Any(t => (t.Name ?? string.Empty).StartsWith("Line ", StringComparison.Ordinal)), "the problem in the status line", 20); // Monaco validates after a pause; the test machine is slow at times
+        // by its id: a search through all texts also goes through the editor page's own (WebView2), which is slow
+        AppSession.WaitUntil(() => (editor.FindFirstDescendant(cf => cf.ByAutomationId("EditorProblems"))?.Properties.Name.ValueOrDefault ?? string.Empty)
+            .StartsWith("Line ", StringComparison.Ordinal), "the problem in the status line", 20); // checked after a pause in typing; the test machine is slow at times
         Timing.Pause(200); // the squiggle drawn
         AppSession.Screenshot("v16 editor json problem");
         Close(editor);

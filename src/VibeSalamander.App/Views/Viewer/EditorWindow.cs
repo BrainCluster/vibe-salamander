@@ -209,6 +209,7 @@ internal sealed partial class EditorWindow : Window
         status.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         status.Children.Add(_position);
         Grid.SetColumn(_problems, 1);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_problems, "EditorProblems"); // for the UI tests
         status.Children.Add(_problems);
         Grid.SetColumn(_fileInfo, 2);
         status.Children.Add(_fileInfo);
