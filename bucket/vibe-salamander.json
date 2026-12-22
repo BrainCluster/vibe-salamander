@@ -1,17 +1,17 @@
 {
-    "version": "0.9.2",
+    "version": "0.9.3",
     "description": "Fast, keyboard-first dual-pane file manager for Windows: a modern spiritual successor to Altap / Open Salamander.",
     "homepage": "https://github.com/BrainCluster/vibe-salamander",
     "license": "GPL-3.0-or-later",
     "notes": "Portable: the settings are in the Data folder, which Scoop keeps between updates. The 7-Zip plugin is a separate download on the release page.",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/BrainCluster/vibe-salamander/releases/download/v0.9.2/VibeSalamander-0.9.2-portable-win-x64.zip",
-            "hash": "e94e3a7a7fd28c63ea496c5f8e76128f8f2055535f61d1d0524d8deb7a57a356"
+            "url": "https://github.com/BrainCluster/vibe-salamander/releases/download/v0.9.3/VibeSalamander-0.9.3-portable-win-x64.zip",
+            "hash": "c348a4462a8ec66fd6c3886960518a03d476a7322062caa53264d22d6cb83835"
         },
         "arm64": {
-            "url": "https://github.com/BrainCluster/vibe-salamander/releases/download/v0.9.2/VibeSalamander-0.9.2-portable-win-arm64.zip",
-            "hash": "ce785f8a762eae778e48aa2679fbcfd376437da237faed82d8734084265f6d4d"
+            "url": "https://github.com/BrainCluster/vibe-salamander/releases/download/v0.9.3/VibeSalamander-0.9.3-portable-win-arm64.zip",
+            "hash": "94bd33531d77a8d4d7f3e32329eb6f3bb9420f2b0486ac8c01a9ab62d8d6e8e8"
         }
     },
     "extract_dir": "VibeSalamander",
